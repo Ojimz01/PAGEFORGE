@@ -10,13 +10,13 @@ Express API for PAGEFORGE. Stage 2 adds the Neon PostgreSQL / Drizzle database f
    npm install
    ```
 
-2. Copy the environment template:
+2. Provide environment values. If you ran `neon init`, the repository-root `.env.local` is already populated and the backend reads it automatically. Otherwise copy the template:
 
    ```bash
    cp .env.example .env
    ```
 
-3. Create a Neon PostgreSQL database and paste its **pooled** connection string into `DATABASE_URL` in `server/.env`.
+3. Set your Neon **pooled** connection string as `DATABASE_URL`. `server/.env` takes precedence over the repository-root `.env.local`.
 
    The value must look like:
 
@@ -24,7 +24,7 @@ Express API for PAGEFORGE. Stage 2 adds the Neon PostgreSQL / Drizzle database f
    postgresql://USER:PASSWORD@HOSTNAME.neon.tech/DATABASE?sslmode=require
    ```
 
-   Do not commit `.env`. It is ignored by Git.
+   Do not commit `.env` or `.env.local`. Both are ignored by Git.
 
 4. Validate and apply the schema:
 
@@ -49,6 +49,8 @@ Express API for PAGEFORGE. Stage 2 adds the Neon PostgreSQL / Drizzle database f
 | `NODE_ENV` | No | `development`, `test` or `production`. Defaults to `development`. |
 | `CLIENT_ORIGIN` | Production | Exact frontend origin allowed by CORS. Example: `https://pageforge-kappa.vercel.app`. |
 | `DATABASE_URL` | Yes for database operations | Neon PostgreSQL pooled connection string. Never expose this to the browser. |
+
+The backend reads `server/.env` first, then the repository-root `.env.local` written by `neon init`. Hosted environment variables take precedence over both.
 
 When `DATABASE_URL` is missing, the server still starts, but `GET /api/health` reports `database.status: "not_configured"` with HTTP `503`.
 
@@ -77,8 +79,7 @@ Vercel hosts the React frontend only. Deploy this Express app to a separate Node
 
 ## Stage 2 status
 
-- Schema and migrations are defined.
-- Environment validation is implemented.
-- Database health checking is implemented.
-- Real Neon connectivity and migration execution require your database credentials.
+- Schema and migrations are defined and applied to the linked Neon branch.
+- Environment validation is implemented; the repository-root `.env.local` from `neon init` is read as a fallback.
+- Database health checking is implemented and reports `healthy` when credentials are available.
 - Authentication and role-based access control are intentionally not implemented yet.

@@ -1,6 +1,7 @@
 const { defineConfig } = require('drizzle-kit')
 
-// Loads and validates server/.env before Drizzle reads the connection string.
+// Loads and validates the backend env (server/.env or repo-root .env.local)
+// before Drizzle reads the connection string.
 require('./src/config/env')
 
 module.exports = defineConfig({

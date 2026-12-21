@@ -1,9 +1,15 @@
 const path = require('path')
 const dotenv = require('dotenv')
 
-// Backend environment lives beside this server package. On hosted Node
-// providers the same values are supplied as dashboard environment variables.
-dotenv.config({ path: path.resolve(__dirname, '../../.env') })
+// Hosted providers supply these values as dashboard environment variables.
+// Locally, prefer server/.env; `neon init` writes pulled credentials to the
+// repository-root .env.local, which is used as a fallback. dotenv never
+// overrides values that are already present in process.env.
+const serverDir = path.resolve(__dirname, '../..')
+const repoRoot = path.resolve(serverDir, '..')
+
+dotenv.config({ path: path.join(serverDir, '.env') })
+dotenv.config({ path: path.join(repoRoot, '.env.local') })
 
 const NODE_ENV = process.env.NODE_ENV || 'development'
 const allowedEnvironments = ['development', 'test', 'production']
