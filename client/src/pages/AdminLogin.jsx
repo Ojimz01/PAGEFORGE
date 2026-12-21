@@ -1,9 +1,8 @@
-import { Link, useLocation } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, Navigate, useLocation } from 'react-router-dom'
+import { ADMIN_EMAIL, authClient, isAdminUser } from '../auth'
 
-function AdminLogin() {
-  const location = useLocation()
-  const attempted = location.state?.from
-
+function AdminLoginLayout({ children }) {
   return (
     <main className="admin-page admin-login-page">
       <section className="admin-login-panel" aria-labelledby="admin-login-title">
@@ -23,44 +22,156 @@ function AdminLogin() {
             without code.
           </h1>
           <p className="admin-lead">
-            The administrator area is being prepared. Authentication will be added in the next stage,
-            together with server-side permission checks for every protected action.
+            Sign in with the authorized Google account to access the PAGEFORGE admin workspace.
           </p>
           <p className="admin-login-foot">PAGEFORGE · Visual CMS for existing websites</p>
         </div>
 
-        <div className="admin-login-card">
-          <div className="admin-login-card-head">
-            <span className="admin-step">Stage 2</span>
-            <h2>Administrator login is not enabled yet</h2>
-            <p>
-              No sign-in form is shown because no authentication service is connected. This avoids
-              presenting a control that would not actually work.
-            </p>
-          </div>
-
-          {attempted && (
-            <p className="admin-login-redirect" role="status">
-              Access to <strong>{attempted}</strong> requires administrator authentication. The
-              dashboard and editor are currently gated to the login shell.
-            </p>
-          )}
-
-          <div className="admin-notice">
-            <p className="admin-notice-title">Ready in this stage</p>
-            <ul className="admin-notice-list">
-              <li>Public landing page available at the root route.</li>
-              <li>Admin login, dashboard and editor routes resolve correctly.</li>
-              <li>Protected routes redirect to this shell until authentication exists.</li>
-            </ul>
-          </div>
-
-          <Link className="admin-button admin-button-primary" to="/">
-            Return to landing page
-          </Link>
-        </div>
+        <div className="admin-login-card">{children}</div>
       </section>
     </main>
+  )
+}
+
+function getErrorMessage(error, fallback) {
+  return error instanceof Error && error.message ? error.message : fallback
+}
+
+function AdminLogin() {
+  const location = useLocation()
+  const attempted = location.state?.from
+  const reason = location.state?.reason
+
+  if (!authClient) {
+    return (
+      <AdminLoginLayout>
+        <div className="admin-login-card-head">
+          <span className="admin-step">Configuration required</span>
+          <h2>Admin sign-in is unavailable</h2>
+          <p role="alert">
+            Set the VITE_NEON_AUTH_URL environment variable to this project’s Managed Better Auth
+            URL before signing in.
+          </p>
+        </div>
+        <Link className="admin-button admin-button-primary" to="/">
+          Return to landing page
+        </Link>
+      </AdminLoginLayout>
+    )
+  }
+
+  return <ConfiguredAdminLogin attempted={attempted} reason={reason} />
+}
+
+function ConfiguredAdminLogin({ attempted, reason }) {
+  const location = useLocation()
+  const session = authClient.useSession()
+  const [isSigningIn, setIsSigningIn] = useState(false)
+  const [isSigningOut, setIsSigningOut] = useState(false)
+  const [error, setError] = useState('')
+  const requestedPath = location.state?.from
+  const destination = requestedPath === '/admin/editor' ? requestedPath : '/admin'
+
+  if (isAdminUser(session.data?.user)) {
+    return <Navigate to={destination} replace />
+  }
+
+  async function handleGoogleSignIn() {
+    setError('')
+    setIsSigningIn(true)
+
+    try {
+      const result = await authClient.signIn.social({
+        provider: 'google',
+        callbackURL: new URL(destination, window.location.origin).toString(),
+      })
+
+      if (result?.error) {
+        setError(result.error.message || 'Google sign-in could not be started.')
+      }
+    } catch (signInError) {
+      setError(getErrorMessage(signInError, 'Google sign-in could not be started.'))
+    } finally {
+      setIsSigningIn(false)
+    }
+  }
+
+  async function handleSignOut() {
+    setError('')
+    setIsSigningOut(true)
+
+    try {
+      const result = await authClient.signOut()
+      if (result?.error) {
+        setError(result.error.message || 'The current account could not be signed out.')
+      }
+    } catch (signOutError) {
+      setError(getErrorMessage(signOutError, 'The current account could not be signed out.'))
+    } finally {
+      setIsSigningOut(false)
+    }
+  }
+
+  return (
+    <AdminLoginLayout>
+      <div className="admin-login-card-head">
+        <span className="admin-step">Administrator access</span>
+        <h2>Sign in with Google</h2>
+        <p>Only the verified account for {ADMIN_EMAIL} can access the admin workspace.</p>
+      </div>
+
+      {attempted && (
+        <p className="admin-login-redirect" role="status">
+          Access to <strong>{attempted}</strong> requires an authorized administrator session.
+        </p>
+      )}
+
+      {reason === 'not-authorized' && (
+        <p className="admin-auth-message" role="alert">
+          This Google account is not authorized. Sign out and choose {ADMIN_EMAIL}.
+        </p>
+      )}
+      {reason === 'session-error' && (
+        <p className="admin-auth-message" role="alert">
+          Your administrator session could not be verified. Try signing in again.
+        </p>
+      )}
+      {session.error && (
+        <p className="admin-auth-message" role="alert">
+          {getErrorMessage(session.error, 'The authentication service could not be reached.')}
+        </p>
+      )}
+      {error && <p className="admin-auth-message" role="alert">{error}</p>}
+
+      {session.data?.user ? (
+        <div className="admin-login-actions">
+          <p className="admin-current-account">
+            Signed in as <strong>{session.data.user.email}</strong>
+          </p>
+          <button
+            className="admin-button admin-button-outline"
+            type="button"
+            onClick={handleSignOut}
+            disabled={isSigningOut}
+          >
+            {isSigningOut ? 'Signing out…' : 'Sign out and switch account'}
+          </button>
+        </div>
+      ) : (
+        <button
+          className="admin-button admin-button-primary"
+          type="button"
+          onClick={handleGoogleSignIn}
+          disabled={isSigningIn || session.isPending}
+        >
+          {isSigningIn ? 'Connecting to Google…' : 'Continue with Google'}
+        </button>
+      )}
+
+      <Link className="admin-topbar-link admin-login-home-link" to="/">
+        Return to landing page
+      </Link>
+    </AdminLoginLayout>
   )
 }
 

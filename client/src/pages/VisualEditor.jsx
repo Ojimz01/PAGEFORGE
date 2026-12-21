@@ -22,8 +22,8 @@ function VisualEditor() {
         <span className="admin-kicker">Visual editing workspace</span>
         <h1>Edit what visitors see.</h1>
         <p>
-          This shell shows the intended editor composition. No content is selectable or editable in
-          Stage 1, and no save or publish control is presented because none is connected yet.
+          This protected shell shows the intended editor composition. No content is selectable or
+          editable yet, and save and publish controls are not connected.
         </p>
       </div>
 

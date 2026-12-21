@@ -4,9 +4,10 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "npm run check && npm run db:validate && npm run smoke",
+    "test": "npm run check && npm run db:validate && npm run smoke && npm run auth:smoke",
     "check": "node -e \"require('./src/config/env'); require('./src/app'); console.log('Backend modules loaded successfully')\"",
     "smoke": "node scripts/smoke.js",
+    "auth:smoke": "node scripts/auth-smoke.js",
     "dev": "nodemon server.js",
     "start": "node server.js",
     "db:validate": "node scripts/validate-schema.js",
@@ -23,7 +24,8 @@
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "drizzle-orm": "^0.45.4",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "jose": "^6.3.1"
   },
   "devDependencies": {
     "drizzle-kit": "^0.31.11",

@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { authClient } from '../../auth'
 
 const primaryNav = [
   { key: 'dashboard', label: 'Overview', to: '/admin' },
@@ -26,6 +28,29 @@ function BrandMark() {
 }
 
 function AdminFrame({ title, current, children }) {
+  const navigate = useNavigate()
+  const session = authClient.useSession()
+  const [signOutError, setSignOutError] = useState('')
+  const [isSigningOut, setIsSigningOut] = useState(false)
+
+  async function handleSignOut() {
+    setSignOutError('')
+    setIsSigningOut(true)
+
+    try {
+      const result = await authClient.signOut()
+      if (result?.error) {
+        setSignOutError(result.error.message || 'Sign out failed.')
+        return
+      }
+      navigate('/admin/login', { replace: true })
+    } catch (error) {
+      setSignOutError(error instanceof Error ? error.message : 'Sign out failed.')
+    } finally {
+      setIsSigningOut(false)
+    }
+  }
+
   return (
     <div className="admin-page admin-frame">
       <aside className="admin-sidebar">
@@ -59,7 +84,7 @@ function AdminFrame({ title, current, children }) {
         </div>
 
         <p className="admin-sidebar-foot">
-          Routing only in Stage 1. Authentication, content and publishing are not connected yet.
+          Administrator access is restricted to the verified account. Content editing and publishing are not connected yet.
         </p>
       </aside>
 
@@ -67,12 +92,24 @@ function AdminFrame({ title, current, children }) {
         <header className="admin-topbar">
           <div className="admin-topbar-left">
             <span className="admin-topbar-title">{title}</span>
-            <span className="admin-env">Stage 1 · Routing shell</span>
+            <span className="admin-env">Administrator session</span>
           </div>
-          <Link className="admin-topbar-link" to="/">
-            View public site
-          </Link>
+          <div className="admin-topbar-actions">
+            <span className="admin-topbar-email">{session.data?.user?.email}</span>
+            <Link className="admin-topbar-link" to="/">
+              View public site
+            </Link>
+            <button
+              className="admin-button admin-button-outline admin-signout-button"
+              type="button"
+              onClick={handleSignOut}
+              disabled={isSigningOut}
+            >
+              {isSigningOut ? 'Signing out…' : 'Sign out'}
+            </button>
+          </div>
         </header>
+        {signOutError && <p className="admin-auth-message admin-signout-error" role="alert">{signOutError}</p>}
         <main className="admin-content">{children}</main>
       </div>
     </div>

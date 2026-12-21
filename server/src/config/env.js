@@ -39,6 +39,12 @@ if (DATABASE_URL) {
 }
 
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN ? process.env.CLIENT_ORIGIN.trim() : null
+const NEON_AUTH_BASE_URL = process.env.NEON_AUTH_BASE_URL
+  ? process.env.NEON_AUTH_BASE_URL.trim()
+  : null
+const NEON_AUTH_JWKS_URL = process.env.NEON_AUTH_JWKS_URL
+  ? process.env.NEON_AUTH_JWKS_URL.trim()
+  : null
 
 if (CLIENT_ORIGIN) {
   try {
@@ -51,16 +57,41 @@ if (CLIENT_ORIGIN) {
   }
 }
 
+for (const [name, value] of [
+  ['NEON_AUTH_BASE_URL', NEON_AUTH_BASE_URL],
+  ['NEON_AUTH_JWKS_URL', NEON_AUTH_JWKS_URL],
+]) {
+  if (!value) continue
+
+  try {
+    const parsed = new URL(value)
+    if (!['http:', 'https:'].includes(parsed.protocol)) {
+      throw new Error('Unsupported protocol')
+    }
+  } catch {
+    throw new Error(`${name} must be a valid http(s) URL.`)
+  }
+}
+
+if (Boolean(NEON_AUTH_BASE_URL) !== Boolean(NEON_AUTH_JWKS_URL)) {
+  throw new Error('NEON_AUTH_BASE_URL and NEON_AUTH_JWKS_URL must be configured together.')
+}
+
 const isProduction = NODE_ENV === 'production'
 const isDatabaseConfigured = Boolean(DATABASE_URL)
+const isNeonAuthConfigured = Boolean(NEON_AUTH_BASE_URL && NEON_AUTH_JWKS_URL)
 
 const env = {
   NODE_ENV,
   PORT,
   DATABASE_URL,
   CLIENT_ORIGIN,
+  NEON_AUTH_BASE_URL,
+  NEON_AUTH_JWKS_URL,
+  NEON_AUTH_ISSUER: NEON_AUTH_BASE_URL ? new URL(NEON_AUTH_BASE_URL).origin : null,
   isProduction,
   isDatabaseConfigured,
+  isNeonAuthConfigured,
   // In production, an unset CLIENT_ORIGIN means no cross-origin browser access
   // is allowed. Development reflects the request origin without hardcoding it.
   corsOrigin: CLIENT_ORIGIN || (isProduction ? false : true),

@@ -1,6 +1,8 @@
 const cors = require('cors')
 const express = require('express')
 const env = require('./config/env')
+const requireAdmin = require('./middleware/requireAdmin')
+const adminRoutes = require('./routes/admin')
 const healthRoutes = require('./routes/health')
 
 function createApp() {
@@ -16,6 +18,7 @@ function createApp() {
   })
 
   app.use('/api', healthRoutes)
+  app.use('/api/admin', requireAdmin, adminRoutes)
 
   app.use((req, res) => {
     res.status(404).json({ error: 'Not found' })

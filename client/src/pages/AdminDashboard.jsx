@@ -29,8 +29,8 @@ function AdminDashboard() {
         <span className="admin-kicker">Administration dashboard</span>
         <h1>Content operations, in one place.</h1>
         <p>
-          This is the protected dashboard shell. It is intentionally read-only in Stage 1 because no
-          administrator session, website record or publishing service exists yet.
+          This protected dashboard is read-only while website records, content management and
+          publishing are being connected.
         </p>
       </div>
 
@@ -49,8 +49,8 @@ function AdminDashboard() {
         <div>
           <h2>Visual editor route is reserved</h2>
           <p>
-            The editor shell exists at <code>/admin/editor</code>. Like this dashboard, it stays
-            behind the access gate until real administrator authentication is implemented.
+            The editor shell exists at <code>/admin/editor</code> and requires the same authorized
+            administrator session.
           </p>
         </div>
         <Link className="admin-button admin-button-outline" to="/admin/editor">
