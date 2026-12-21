@@ -1,20 +1,12 @@
+const createApp = require('./src/app')
+const env = require('./src/config/env')
 
-const express = require("express");
-const cors = require("cors");
-require("dotenv").config();
+const app = createApp()
 
-const app = express();
-const PORT = process.env.PORT || 5000;
+app.listen(env.PORT, () => {
+  console.log(`PAGEFORGE server running on port ${env.PORT}`)
 
-app.use(cors());
-app.use(express.json());
-
-app.get("/", (req, res) => {
-  res.json({
-    message: "PAGEFORGE API is running successfully!"
-  });
-});
-
-app.listen(PORT, () => {
-  console.log(`PAGEFORGE server running on port ${PORT}`);
-});
+  if (!env.isDatabaseConfigured) {
+    console.warn('DATABASE_URL is not set. /api/health will report the database as not configured.')
+  }
+})
