@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 
 const navLinks = [
   { label: 'Features', href: '#features' },
@@ -9,7 +10,6 @@ const navLinks = [
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const [note, setNote] = useState(false)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -17,12 +17,6 @@ function Navbar() {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
-
-  useEffect(() => {
-    if (!note) return
-    const t = setTimeout(() => setNote(false), 2600)
-    return () => clearTimeout(t)
-  }, [note])
 
   const go = (e, href) => {
     const target = document.querySelector(href)
@@ -57,13 +51,9 @@ function Navbar() {
         </nav>
 
         <div className="nav-actions">
-          <button
-            type="button"
-            className="btn btn-ghost-dark btn-small sign-in-btn"
-            onClick={() => setNote(true)}
-          >
+          <Link className="btn btn-ghost-dark btn-small sign-in-btn" to="/admin/login">
             Sign in
-          </button>
+          </Link>
           <a className="btn btn-primary btn-small" href="#get-started" onClick={(e) => go(e, '#get-started')}>
             Get Started
             <svg className="btn-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -81,7 +71,6 @@ function Navbar() {
             <span />
             <span />
           </button>
-          {note && <span className="header-note" role="status" aria-live="polite">Sign-in is coming soon</span>}
         </div>
       </div>
 
@@ -99,14 +88,14 @@ function Navbar() {
             </a>
           ))}
           <div className="mobile-nav-actions">
-            <button
-              type="button"
+            <Link
               className="btn btn-outline btn-block"
+              to="/admin/login"
               tabIndex={menuOpen ? 0 : -1}
-              onClick={() => setNote(true)}
+              onClick={() => setMenuOpen(false)}
             >
               Sign in
-            </button>
+            </Link>
             <a
               className="btn btn-primary btn-block"
               href="#get-started"
@@ -115,7 +104,6 @@ function Navbar() {
             >
               Get Started
             </a>
-            {note && <span className="header-note mobile" role="status">Sign-in is coming soon</span>}
           </div>
         </nav>
       </div>
