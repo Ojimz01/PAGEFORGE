@@ -2,6 +2,7 @@
   "rewrites": [
     { "source": "/admin", "destination": "/index.html" },
     { "source": "/admin/:path*", "destination": "/index.html" },
-    { "source": "/p/:path*", "destination": "/index.html" }
+    { "source": "/p/:path*", "destination": "/index.html" },
+    { "source": "/api/:path+", "destination": "/api/[...path]?__pf_path=/api/:path*" }
   ]
 }

@@ -14,4 +14,22 @@ if (process.env.VERCEL) {
 
 const createApp = require('./server-src/app')
 
-module.exports = createApp()
+const app = createApp()
+
+// Vercel's generated /api catch-all route matches a single path segment, while
+// vercel.json rewrites nested /api/:path* requests here with __pf_path set to
+// the full sub-path. Restore the original Express path before dispatching.
+module.exports = function handler(req, res) {
+  const incoming = new URL(req.url || '/', 'http://localhost')
+  const originalPath =
+    (req.query && req.query.__pf_path) || incoming.searchParams.get('__pf_path')
+
+  if (typeof originalPath === 'string' && originalPath.startsWith('/')) {
+    const params = new URLSearchParams(incoming.searchParams)
+    params.delete('__pf_path')
+    const query = params.toString()
+    req.url = `${originalPath}${query ? `?${query}` : ''}`
+    req.query = Object.fromEntries(params)
+  }
+  return app(req, res)
+}
