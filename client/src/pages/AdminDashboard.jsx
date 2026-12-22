@@ -281,7 +281,7 @@ export default function AdminDashboard() {
 
       <ConfirmDialog
         open={Boolean(confirm)}
-        title={confirm?.kind === 'delete' ? `Delete “${confirm.page?.title}”?` : `Unpublish “${confirm.page?.title}”?`}
+        title={confirm?.kind === 'delete' ? `Delete “${confirm?.page?.title || 'this page'}”?` : `Unpublish “${confirm?.page?.title || 'this page'}”?`}
         message={
           confirm?.kind === 'delete'
             ? 'This permanently deletes the page and all of its content from Neon. This cannot be undone.'
