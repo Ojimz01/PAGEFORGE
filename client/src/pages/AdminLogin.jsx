@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
-import { ADMIN_EMAIL, authClient, authConfigError, isAdminUser } from '../auth'
+import { authClient, authConfigError, isAdminUser } from '../auth'
 
 function AdminLoginLayout({ children }) {
   return (
@@ -118,7 +118,7 @@ function ConfiguredAdminLogin({ attempted, reason }) {
       <div className="admin-login-card-head">
         <span className="admin-step">Administrator access</span>
         <h2>Sign in with Google</h2>
-        <p>Only the verified account for {ADMIN_EMAIL} can access the admin workspace.</p>
+        <p>Only the authorized and verified administrator account can access the PAGEFORGE admin workspace.</p>
       </div>
 
       {attempted && (
@@ -129,7 +129,7 @@ function ConfiguredAdminLogin({ attempted, reason }) {
 
       {reason === 'not-authorized' && (
         <p className="admin-auth-message" role="alert">
-          This Google account is not authorized. Sign out and choose {ADMIN_EMAIL}.
+          This Google account is not authorized. Sign out and sign in with the authorized administrator account.
         </p>
       )}
       {reason === 'session-error' && (
