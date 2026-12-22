@@ -1,39 +1,43 @@
 import CmsDemo from './CmsDemo'
+import { useCms } from '../cms/CmsProvider'
 
 function Hero() {
+  const { text, link } = useCms()
+
   return (
     <section className="hero" id="home">
       <div className="container hero-inner">
         <div className="hero-copy">
           <p className="eyebrow reveal">
             <span className="eyebrow-line" aria-hidden="true" />
-            Visual CMS · Built for administrators
+            {text('hero.eyebrow', 'Visual CMS · Built for administrators')}
           </p>
           <h1 className="hero-title reveal reveal-delay-1">
-            Your website.
+            {text('hero.title_line_1', 'Your website.')}
             <br />
-            <span className="hero-serif">Your content.</span>
+            <span className="hero-serif">{text('hero.title_accent', 'Your content.')}</span>
             <br />
-            Your control.
+            {text('hero.title_line_3', 'Your control.')}
           </h1>
           <p className="hero-lead reveal reveal-delay-2">
-            PAGEFORGE connects to the website you already have. Edit the words,
-            images, prices and links your visitors see — visually, without
-            opening a single source file.
+            {text(
+              'hero.lead',
+              'PAGEFORGE connects to the website you already have. Edit the words, images, prices and links your visitors see — visually, without opening a single source file.',
+            )}
           </p>
           <div className="hero-actions reveal reveal-delay-3">
-            <a className="btn btn-primary" href="#demo">
-              Try the demo
+            <a className="btn btn-primary" href={link('hero.primary_cta_href', '#demo')}>
+              {text('hero.primary_cta_label', 'Try the demo')}
               <svg className="btn-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M3 8h10m0 0L9 4m4 4L9 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </a>
-            <a className="btn btn-outline" href="#how-it-works">
-              See how it works
+            <a className="btn btn-outline" href={link('hero.secondary_cta_href', '#how-it-works')}>
+              {text('hero.secondary_cta_label', 'See how it works')}
             </a>
           </div>
           <p className="hero-footnote reveal reveal-delay-4">
-            No code. No redeploy. Just the content, updated.
+            {text('hero.footnote', 'No code. No redeploy. Just the content, updated.')}
           </p>
         </div>
 

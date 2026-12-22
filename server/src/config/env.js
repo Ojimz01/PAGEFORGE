@@ -45,6 +45,15 @@ const NEON_AUTH_BASE_URL = process.env.NEON_AUTH_BASE_URL
 const NEON_AUTH_JWKS_URL = process.env.NEON_AUTH_JWKS_URL
   ? process.env.NEON_AUTH_JWKS_URL.trim()
   : null
+const AWS_ACCESS_KEY_ID = process.env.AWS_ACCESS_KEY_ID ? process.env.AWS_ACCESS_KEY_ID.trim() : null
+const AWS_SECRET_ACCESS_KEY = process.env.AWS_SECRET_ACCESS_KEY
+  ? process.env.AWS_SECRET_ACCESS_KEY.trim()
+  : null
+const AWS_ENDPOINT_URL_S3 = process.env.AWS_ENDPOINT_URL_S3
+  ? process.env.AWS_ENDPOINT_URL_S3.trim()
+  : null
+const AWS_REGION = process.env.AWS_REGION ? process.env.AWS_REGION.trim() : null
+const STORAGE_BUCKET = process.env.STORAGE_BUCKET ? process.env.STORAGE_BUCKET.trim() : 'uploads'
 
 if (CLIENT_ORIGIN) {
   try {
@@ -60,6 +69,7 @@ if (CLIENT_ORIGIN) {
 for (const [name, value] of [
   ['NEON_AUTH_BASE_URL', NEON_AUTH_BASE_URL],
   ['NEON_AUTH_JWKS_URL', NEON_AUTH_JWKS_URL],
+  ['AWS_ENDPOINT_URL_S3', AWS_ENDPOINT_URL_S3],
 ]) {
   if (!value) continue
 
@@ -77,9 +87,16 @@ if (Boolean(NEON_AUTH_BASE_URL) !== Boolean(NEON_AUTH_JWKS_URL)) {
   throw new Error('NEON_AUTH_BASE_URL and NEON_AUTH_JWKS_URL must be configured together.')
 }
 
+if (Boolean(AWS_ACCESS_KEY_ID) !== Boolean(AWS_SECRET_ACCESS_KEY)) {
+  throw new Error('AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY must be configured together.')
+}
+
 const isProduction = NODE_ENV === 'production'
 const isDatabaseConfigured = Boolean(DATABASE_URL)
 const isNeonAuthConfigured = Boolean(NEON_AUTH_BASE_URL && NEON_AUTH_JWKS_URL)
+const isStorageConfigured = Boolean(
+  AWS_ACCESS_KEY_ID && AWS_SECRET_ACCESS_KEY && AWS_ENDPOINT_URL_S3 && AWS_REGION,
+)
 
 const env = {
   NODE_ENV,
@@ -89,9 +106,15 @@ const env = {
   NEON_AUTH_BASE_URL,
   NEON_AUTH_JWKS_URL,
   NEON_AUTH_ISSUER: NEON_AUTH_BASE_URL ? new URL(NEON_AUTH_BASE_URL).origin : null,
+  AWS_ACCESS_KEY_ID,
+  AWS_SECRET_ACCESS_KEY,
+  AWS_ENDPOINT_URL_S3,
+  AWS_REGION,
+  STORAGE_BUCKET,
   isProduction,
   isDatabaseConfigured,
   isNeonAuthConfigured,
+  isStorageConfigured,
   // In production, an unset CLIENT_ORIGIN means no cross-origin browser access
   // is allowed. Development reflects the request origin without hardcoding it.
   corsOrigin: CLIENT_ORIGIN || (isProduction ? false : true),

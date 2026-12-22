@@ -5,13 +5,8 @@ import { authClient } from '../../auth'
 const primaryNav = [
   { key: 'dashboard', label: 'Overview', to: '/admin' },
   { key: 'editor', label: 'Visual editor', to: '/admin/editor' },
-]
-
-const plannedNav = [
-  { label: 'Websites', stage: 'Stage 3' },
-  { label: 'Pages', stage: 'Stage 3' },
-  { label: 'Media library', stage: 'Stage 6' },
-  { label: 'Settings', stage: 'Stage 6' },
+  { key: 'media', label: 'Media library', to: '/admin/media' },
+  { key: 'settings', label: 'Settings', to: '/admin/settings' },
 ]
 
 function BrandMark() {
@@ -56,7 +51,7 @@ function AdminFrame({ title, current, children }) {
       <aside className="admin-sidebar">
         <div className="admin-sidebar-header">
           <BrandMark />
-          <span className="admin-kicker">Administration shell</span>
+          <span className="admin-kicker">Administration</span>
         </div>
 
         <p className="admin-side-group-title">Workspace</p>
@@ -73,18 +68,8 @@ function AdminFrame({ title, current, children }) {
           ))}
         </nav>
 
-        <p className="admin-side-group-title">Planned areas</p>
-        <div className="admin-nav-list" aria-label="Planned administration areas">
-          {plannedNav.map((item) => (
-            <span className="admin-nav-item" key={item.label} aria-disabled="true">
-              {item.label}
-              <span className="admin-nav-tag">{item.stage}</span>
-            </span>
-          ))}
-        </div>
-
         <p className="admin-sidebar-foot">
-          Administrator access is restricted to the verified account. Content editing and publishing are not connected yet.
+          Changes are saved to Neon. Drafts stay private until you publish them.
         </p>
       </aside>
 
@@ -96,7 +81,7 @@ function AdminFrame({ title, current, children }) {
           </div>
           <div className="admin-topbar-actions">
             <span className="admin-topbar-email">{session.data?.user?.email}</span>
-            <Link className="admin-topbar-link" to="/">
+            <Link className="admin-topbar-link" to="/" target="_blank" rel="noreferrer">
               View public site
             </Link>
             <button

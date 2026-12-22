@@ -1,3 +1,5 @@
+import { useCms } from '../cms/CmsProvider'
+
 const steps = [
   {
     number: '01',
@@ -20,6 +22,7 @@ const steps = [
 ]
 
 function HowItWorks() {
+  const { text } = useCms()
   return (
     <section className="how section" id="how-it-works" aria-labelledby="how-heading">
       <div className="container">
@@ -29,10 +32,10 @@ function HowItWorks() {
             How it works
           </p>
           <h2 className="section-heading" id="how-heading">
-            Three steps from <span className="serif">Rice</span> to Yam.
+            Three steps from <span className="serif">{text('how.heading_highlight', 'Rice')}</span> to Yam.
           </h2>
           <p className="section-lead">
-            The same flow works for a single word or an entire page of content.
+            {text('how.lead', 'The same flow works for a single word or an entire page of content.')}
           </p>
         </div>
 

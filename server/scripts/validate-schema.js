@@ -3,9 +3,20 @@ const schema = require('../src/db/schema')
 const expectedTables = {
   users: ['id', 'fullName', 'email', 'passwordHash', 'role', 'status', 'createdAt', 'updatedAt'],
   websites: ['id', 'name', 'url', 'ownerId', 'description', 'status', 'createdAt', 'updatedAt'],
-  pages: ['id', 'websiteId', 'title', 'slug', 'status', 'createdAt', 'updatedAt'],
-  websiteContent: ['id', 'pageId', 'key', 'type', 'value', 'metadata', 'createdAt', 'updatedAt'],
+  pages: ['id', 'websiteId', 'title', 'slug', 'status', 'publishedAt', 'createdAt', 'updatedAt'],
+  websiteContent: [
+    'id',
+    'pageId',
+    'key',
+    'type',
+    'value',
+    'publishedValue',
+    'metadata',
+    'createdAt',
+    'updatedAt',
+  ],
   contentVersions: ['id', 'contentId', 'previousValue', 'newValue', 'updatedBy', 'createdAt'],
+  mediaAssets: ['id', 'ownerId', 'objectKey', 'fileName', 'contentType', 'sizeBytes', 'alt', 'createdAt'],
 }
 
 function tableName(table) {

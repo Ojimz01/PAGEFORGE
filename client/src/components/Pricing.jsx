@@ -1,3 +1,5 @@
+import { useCms } from '../cms/CmsProvider'
+
 const plans = [
   {
     name: 'Starter',
@@ -21,6 +23,7 @@ const plans = [
 ]
 
 function Pricing() {
+  const { text } = useCms()
   return (
     <section className="pricing section" id="pricing" aria-labelledby="pricing-heading">
       <div className="container">
@@ -32,11 +35,13 @@ function Pricing() {
           <h2 className="section-heading" id="pricing-heading">
             Straightforward plans.
             <br />
-            <span className="serif">Illustrative pricing.</span>
+            <span className="serif">{text('pricing.heading_2', 'Illustrative pricing.')}</span>
           </h2>
           <p className="section-lead">
-            These plans communicate the intended direction of the product. No
-            payment or checkout is connected in this preview.
+            {text(
+              'pricing.lead',
+              'These plans communicate the intended direction of the product. No payment or checkout is connected in this preview.',
+            )}
           </p>
         </div>
 

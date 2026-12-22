@@ -1,5 +1,6 @@
 const {
   index,
+  integer,
   jsonb,
   pgEnum,
   pgTable,
@@ -10,11 +11,12 @@ const {
 } = require('drizzle-orm/pg-core')
 
 /**
- * Stage 2 schema.
+ * PAGEFORGE CMS schema.
  *
- * This schema stores the structure needed by later CMS stages. It does not
- * implement authentication or editing behaviour; it only defines safe storage
- * for users, websites, pages, flexible content and immutable content versions.
+ * Users are authenticated by Neon Managed Better Auth in the `neon_auth`
+ * schema. This `public.users` table holds the owner's CMS authorization/profile
+ * row and is linked by the same UUID (`neon_auth.user.id`). Content changes are
+ * recorded in `content_versions` for history.
  */
 
 const userRole = pgEnum('user_role', ['admin', 'user'])
@@ -38,9 +40,9 @@ const users = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     fullName: text('full_name').notNull(),
-    // Stage 3 will write a password hash here. Plain-text passwords are never stored.
     email: text('email').notNull().unique(),
-    passwordHash: text('password_hash').notNull(),
+    // Password hashes live in neon_auth.account for Managed Better Auth.
+    passwordHash: text('password_hash'),
     role: userRole('role').notNull().default('user'),
     status: accountStatus('status').notNull().default('active'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -51,6 +53,7 @@ const users = pgTable(
   },
   (table) => ({
     statusIdx: index('users_status_idx').on(table.status),
+    roleIdx: index('users_role_idx').on(table.role),
   }),
 )
 
@@ -88,6 +91,7 @@ const pages = pgTable(
     title: text('title').notNull(),
     slug: text('slug').notNull(),
     status: pageStatus('status').notNull().default('draft'),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true })
       .notNull()
@@ -111,7 +115,9 @@ const websiteContent = pgTable(
     key: text('key').notNull(),
     type: contentType('type').notNull().default('text'),
     // JSONB keeps this flexible: strings, image objects, link objects, numbers, etc.
+    // `value` is the current draft; `publishedValue` is what visitors see once the page is published.
     value: jsonb('value').notNull(),
+    publishedValue: jsonb('published_value'),
     metadata: jsonb('metadata').notNull().default({}),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true })
@@ -146,10 +152,30 @@ const contentVersions = pgTable(
   }),
 )
 
+const mediaAssets = pgTable(
+  'media_assets',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    objectKey: text('object_key').notNull().unique(),
+    fileName: text('file_name').notNull(),
+    contentType: text('content_type').notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    alt: text('alt'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    ownerIdx: index('media_assets_owner_idx').on(table.ownerId),
+  }),
+)
+
 module.exports = {
   accountStatus,
   contentVersions,
   contentType,
+  mediaAssets,
   pageStatus,
   pages,
   userRole,

@@ -1,3 +1,5 @@
+import { useCms } from '../cms/CmsProvider'
+
 const capabilities = [
   {
     id: '01',
@@ -23,6 +25,7 @@ const capabilities = [
 ]
 
 function Features() {
+  const { text } = useCms()
   return (
     <section className="features section" id="features" aria-labelledby="features-heading">
       <div className="container">
@@ -32,9 +35,9 @@ function Features() {
             What PAGEFORGE does
           </p>
           <h2 className="section-heading" id="features-heading">
-            Built to manage content,
+            {text('features.heading_1', 'Built to manage content,')}
             <br />
-            <span className="serif">not rebuild websites.</span>
+            <span className="serif">{text('features.heading_2', 'not rebuild websites.')}</span>
           </h2>
         </div>
 

@@ -6,9 +6,14 @@ import HowItWorks from './components/HowItWorks'
 import Pricing from './components/Pricing'
 import FinalCTA from './components/FinalCTA'
 import Footer from './components/Footer'
+import ContentItems, { humanizeKey } from './cms/ContentItems'
+import { CmsProvider, asImage, useCms } from './cms/CmsProvider'
 import './App.css'
+import './cms.css'
 
-function App() {
+function PublicSite() {
+  const { extraContent } = useCms()
+
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     if (prefersReduced.matches) return
@@ -30,6 +35,13 @@ function App() {
     return () => observer.disconnect()
   }, [])
 
+  const customItems = extraContent.map(([key, value]) => ({
+    key,
+    value,
+    type: asImage(value) ? 'image' : typeof value === 'object' ? 'json' : 'text',
+    metadata: { section: humanizeKey(key.split('.')[0]) },
+  }))
+
   return (
     <div className="app">
       <a className="skip-link" href="#main">
@@ -42,9 +54,18 @@ function App() {
         <HowItWorks />
         <Pricing />
         <FinalCTA />
+        <ContentItems items={customItems} title="More from this site" />
       </main>
       <Footer />
     </div>
+  )
+}
+
+function App() {
+  return (
+    <CmsProvider>
+      <PublicSite />
+    </CmsProvider>
   )
 }
 

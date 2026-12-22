@@ -4,15 +4,29 @@ const ADMIN_EMAIL = 'ojimadaniel2013@gmail.com'
 let joseModule
 let remoteJwks
 
+function getBearerToken(req) {
+  const authorization = req.get('authorization') || ''
+  const match = authorization.match(/^Bearer\s+([^\s]+)$/i)
+  return match ? match[1] : null
+}
+
+function isOwnerPayload(payload) {
+  return (
+    typeof payload?.email === 'string' &&
+    payload.email.trim().toLowerCase() === ADMIN_EMAIL &&
+    payload.emailVerified === true
+  )
+}
+
 async function requireAdmin(req, res, next) {
+  res.set('Cache-Control', 'no-store')
+
   if (!env.isNeonAuthConfigured || !env.NEON_AUTH_ISSUER) {
     return res.status(503).json({ error: 'Admin authentication is not configured.' })
   }
 
-  const authorization = req.get('authorization') || ''
-  const match = authorization.match(/^Bearer\s+([^\s]+)$/i)
-
-  if (!match) {
+  const token = getBearerToken(req)
+  if (!token) {
     return res.status(401).json({ error: 'Authentication required.' })
   }
 
@@ -23,21 +37,17 @@ async function requireAdmin(req, res, next) {
     jose = await joseModule
     remoteJwks = remoteJwks || jose.createRemoteJWKSet(new URL(env.NEON_AUTH_JWKS_URL))
 
-    const { payload } = await jose.jwtVerify(match[1], remoteJwks, {
+    const { payload } = await jose.jwtVerify(token, remoteJwks, {
       algorithms: ['EdDSA'],
       issuer: env.NEON_AUTH_ISSUER,
       audience: env.NEON_AUTH_ISSUER,
     })
 
-    if (typeof payload.email !== 'string' || payload.email.trim().toLowerCase() !== ADMIN_EMAIL) {
+    if (!isOwnerPayload(payload)) {
       return res.status(403).json({ error: 'Administrator access is restricted.' })
     }
 
-    if (payload.emailVerified !== true) {
-      return res.status(403).json({ error: 'A verified administrator email is required.' })
-    }
-
-    req.admin = { id: payload.sub, email: ADMIN_EMAIL }
+    req.admin = { id: typeof payload.sub === 'string' ? payload.sub : null, email: ADMIN_EMAIL }
     return next()
   } catch (error) {
     if (
@@ -58,3 +68,6 @@ async function requireAdmin(req, res, next) {
 }
 
 module.exports = requireAdmin
+module.exports.ADMIN_EMAIL = ADMIN_EMAIL
+module.exports.isOwnerPayload = isOwnerPayload
+

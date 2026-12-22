@@ -1,15 +1,20 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useCms } from '../cms/CmsProvider'
 
 const navLinks = [
-  { label: 'Features', href: '#features' },
-  { label: 'How it works', href: '#how-it-works' },
-  { label: 'Pricing', href: '#pricing' },
+  { key: 'nav.features_label', label: 'Features', href: '#features' },
+  { key: 'nav.how_label', label: 'How it works', href: '#how-it-works' },
+  { key: 'nav.pricing_label', label: 'Pricing', href: '#pricing' },
 ]
 
 function Navbar() {
+  const { text } = useCms()
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const links = navLinks.map((item) => ({ ...item, label: text(item.key, item.label) }))
+  const signInLabel = text('nav.sign_in_label', 'Sign in')
+  const getStartedLabel = text('nav.get_started_label', 'Get Started')
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -43,7 +48,7 @@ function Navbar() {
         </a>
 
         <nav className="nav-desktop" aria-label="Primary navigation">
-          {navLinks.map((link) => (
+          {links.map((link) => (
             <a key={link.href} className="nav-link" href={link.href} onClick={(e) => go(e, link.href)}>
               {link.label}
             </a>
@@ -52,10 +57,10 @@ function Navbar() {
 
         <div className="nav-actions">
           <Link className="btn btn-ghost-dark btn-small sign-in-btn" to="/admin/login">
-            Sign in
+            {signInLabel}
           </Link>
           <a className="btn btn-primary btn-small" href="#get-started" onClick={(e) => go(e, '#get-started')}>
-            Get Started
+            {getStartedLabel}
             <svg className="btn-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M3 8h10m0 0L9 4m4 4L9 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -76,7 +81,7 @@ function Navbar() {
 
       <div className={`mobile-nav ${menuOpen ? 'open' : ''}`} id="mobile-nav" aria-hidden={!menuOpen}>
         <nav className="mobile-nav-inner" aria-label="Mobile navigation">
-          {navLinks.map((link) => (
+          {links.map((link) => (
             <a
               key={link.href}
               className="mobile-nav-link"
@@ -94,7 +99,7 @@ function Navbar() {
               tabIndex={menuOpen ? 0 : -1}
               onClick={() => setMenuOpen(false)}
             >
-              Sign in
+              {signInLabel}
             </Link>
             <a
               className="btn btn-primary btn-block"
@@ -102,7 +107,7 @@ function Navbar() {
               tabIndex={menuOpen ? 0 : -1}
               onClick={(e) => go(e, '#get-started')}
             >
-              Get Started
+              {getStartedLabel}
             </a>
           </div>
         </nav>

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useCms } from '../cms/CmsProvider'
 
 const presets = [
   { label: 'Rice', value: 'Rice' },
@@ -7,12 +8,19 @@ const presets = [
 ]
 
 function CmsDemo() {
-  const [value, setValue] = useState('Rice')
+  const { text } = useCms()
+  const publishedSpecial = text('demo.special', 'Rice')
+  const [value, setValue] = useState(publishedSpecial)
   const [status, setStatus] = useState('Draft saved locally')
+
+  useEffect(() => {
+    setValue(publishedSpecial)
+    setStatus('Draft saved locally')
+  }, [publishedSpecial])
 
   const handleChange = (next) => {
     setValue(next)
-    setStatus(next === 'Rice' ? 'Draft saved locally' : 'Unpublished change')
+    setStatus(next === publishedSpecial ? 'Draft saved locally' : 'Unpublished change')
   }
 
   return (

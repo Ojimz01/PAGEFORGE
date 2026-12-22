@@ -1,3 +1,5 @@
+import { useCms } from '../cms/CmsProvider'
+
 const groups = {
   Product: [
     { label: 'Features', href: '#features' },
@@ -17,6 +19,7 @@ const groups = {
 }
 
 function Footer() {
+  const { text } = useCms()
   return (
     <footer className="site-footer">
       <div className="container">
@@ -30,7 +33,7 @@ function Footer() {
               </span>
               <span className="brand-name">PAGEFORGE</span>
             </a>
-            <p className="footer-line">Visual content management for websites that already exist.</p>
+            <p className="footer-line">{text('footer.line', 'Visual content management for websites that already exist.')}</p>
             <p className="footer-copyright">© {new Date().getFullYear()} PAGEFORGE. All rights reserved.</p>
           </div>
           <div className="footer-nav">
