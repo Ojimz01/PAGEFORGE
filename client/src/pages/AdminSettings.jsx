@@ -58,10 +58,12 @@ export default function AdminSettings() {
     setBusy('create')
     try {
       const result = await apiRequest('/admin/websites', { method: 'POST', body: newSite })
-      notify(`Added website “${result.website.name}”.`)
+      const website = result?.website
+      if (!website?.id) throw new Error('The website was created but the server response was incomplete. Refresh and try again.')
+      notify(`Added website “${website.name}”.`)
       setShowNew(false)
       setNewSite({ name: '', url: '', description: '' })
-      setSelectedId(result.website.id)
+      setSelectedId(website.id)
       refresh()
     } catch (err) {
       notify(getErrorMessage(err), 'error')

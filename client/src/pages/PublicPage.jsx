@@ -25,8 +25,9 @@ function PageBody({ slug }) {
     fetchPublicPage(slug, controller.signal)
       .then((data) => {
         if (controller.signal.aborted) return
-        setPage(data.page || null)
-        setContent(Array.isArray(data.content) ? data.content : [])
+        const payload = data && typeof data === 'object' ? data : {}
+        setPage(payload.page && typeof payload.page === 'object' ? payload.page : null)
+        setContent(Array.isArray(payload.content) ? payload.content : [])
       })
       .catch((err) => {
         if (err?.name === 'AbortError') return

@@ -58,14 +58,22 @@ export async function apiRequest(path, { method = 'GET', body, signal } = {}) {
   }
 
   let data = null
+  let jsonParsed = true
   try {
     data = await response.json()
   } catch {
     data = null
+    jsonParsed = false
   }
 
   if (!response.ok) {
     const error = new Error(data?.error || `Request failed (${response.status}).`)
+    error.status = response.status
+    throw error
+  }
+
+  if (!jsonParsed) {
+    const error = new Error('The server returned an unexpected response. Please try again.')
     error.status = response.status
     throw error
   }

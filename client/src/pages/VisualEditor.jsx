@@ -218,10 +218,14 @@ export default function VisualEditor() {
         method: 'PATCH',
         body: { value, metadata },
       })
+      const savedContent = result?.content
+      if (!savedContent?.id) {
+        throw new Error('Draft was saved but the server response was incomplete. Refresh and try again.')
+      }
       notify('Draft saved to Neon.')
       setDirty(false)
       refresh()
-      return result.content
+      return savedContent
     } catch (err) {
       const message = getErrorMessage(err) + configHint(isConfigError(err))
       setFormError(message)
@@ -307,7 +311,10 @@ export default function VisualEditor() {
           slug: newPage.slug || slugify(newPage.title),
         },
       })
-      const page = result.page
+      const page = result?.page
+      if (!page?.id) {
+        throw new Error('The page was created but the server response was incomplete. Refresh and try again.')
+      }
       if (newPage.description.trim()) {
         await apiRequest('/admin/content', {
           method: 'POST',
@@ -396,10 +403,12 @@ export default function VisualEditor() {
           },
         },
       })
-      notify(`Added “${contentLabel(result.content)}”. Save and publish when ready.`)
+      const created = result?.content
+      if (!created?.id) throw new Error('The content item was created but the server response was incomplete. Refresh and try again.')
+      notify(`Added “${contentLabel(created)}”. Save and publish when ready.`)
       setShowNewContent(false)
       setNewContent({ key: '', type: 'text', label: '', section: '', value: '' })
-      setSelectedContentId(result.content.id)
+      setSelectedContentId(created.id)
       refresh()
     } catch (err) {
       const message = getErrorMessage(err)
@@ -463,7 +472,9 @@ export default function VisualEditor() {
         method: 'POST',
         body: { data, contentType: file.type, fileName: file.name, alt: metaForm.alt || file.name },
       })
-      handleValueChange(result.media.url)
+      const uploaded = result?.media
+      if (!uploaded?.url) throw new Error('Image upload completed but the server response was incomplete. Refresh and try again.')
+      handleValueChange(uploaded.url)
       notify('Image uploaded. Click Save draft to attach it to this field.')
       refresh()
     } catch (err) {

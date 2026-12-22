@@ -60,7 +60,9 @@ export default function MediaLibrary() {
       method: 'POST',
       body: { data, contentType: file.type, fileName: file.name, alt: alt || file.name },
     })
-    return result.media
+    const media = result?.media
+    if (!media?.id) throw new Error('Image upload completed but the server response was incomplete. Refresh and try again.')
+    return media
   }
 
   async function handleUpload(event) {
