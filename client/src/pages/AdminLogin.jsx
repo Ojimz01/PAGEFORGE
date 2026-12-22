@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
-import { ADMIN_EMAIL, authClient, isAdminUser } from '../auth'
+import { ADMIN_EMAIL, authClient, authConfigError, isAdminUser } from '../auth'
 
 function AdminLoginLayout({ children }) {
   return (
@@ -49,8 +49,9 @@ function AdminLogin() {
           <span className="admin-step">Configuration required</span>
           <h2>Admin sign-in is unavailable</h2>
           <p role="alert">
-            Set the VITE_NEON_AUTH_URL environment variable to this project’s Managed Better Auth
-            URL before signing in.
+            {authConfigError === 'Missing VITE_NEON_AUTH_URL.'
+              ? 'Set the VITE_NEON_AUTH_URL environment variable to this project’s Managed Better Auth URL value (the URL only) before signing in.'
+              : 'The VITE_NEON_AUTH_URL environment variable is misconfigured. Set it to the Managed Better Auth URL value only (not the full KEY=VALUE line), then redeploy.'}
           </p>
         </div>
         <Link className="admin-button admin-button-primary" to="/">
