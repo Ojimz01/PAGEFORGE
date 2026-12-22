@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { useCms } from '../cms/CmsProvider'
 
 const navLinks = [
@@ -12,6 +12,9 @@ function Navbar() {
   const { text } = useCms()
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const headerRef = useRef(null)
+  const menuToggleRef = useRef(null)
+  const location = useLocation()
   const links = navLinks.map((item) => ({ ...item, label: text(item.key, item.label) }))
   const signInLabel = text('nav.sign_in_label', 'Sign in')
   const getStartedLabel = text('nav.get_started_label', 'Get Started')
@@ -23,9 +26,37 @@ function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  useEffect(() => {
+    if (!menuOpen) return undefined
+
+    const closeOnOutsideClick = (event) => {
+      if (!headerRef.current?.contains(event.target)) setMenuOpen(false)
+    }
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false)
+        menuToggleRef.current?.focus()
+      }
+    }
+
+    document.addEventListener('pointerdown', closeOnOutsideClick)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [menuOpen])
+
+  useEffect(() => {
+    setMenuOpen(false)
+  }, [location.pathname, location.search])
+
   const go = (e, href) => {
     const target = document.querySelector(href)
-    if (!target) return
+    if (!target) {
+      if (window.location.pathname !== '/') window.location.assign(`/${href}`)
+      return
+    }
     e.preventDefault()
     const offset = 84
     const top = target.getBoundingClientRect().top + window.scrollY - offset
@@ -36,7 +67,7 @@ function Navbar() {
   }
 
   return (
-    <header className={`site-header ${scrolled ? 'scrolled' : ''}`}>
+    <header ref={headerRef} className={`site-header ${scrolled ? 'scrolled' : ''}`}>
       <div className="container nav-bar">
         <a className="brand" href="#home" aria-label="PAGEFORGE home" onClick={(e) => go(e, '#home')}>
           <span className="brand-mark" aria-hidden="true">
@@ -66,8 +97,10 @@ function Navbar() {
             </svg>
           </a>
           <button
+            ref={menuToggleRef}
             type="button"
             className={`menu-toggle ${menuOpen ? 'open' : ''}`}
+            id="mobile-nav-toggle"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
